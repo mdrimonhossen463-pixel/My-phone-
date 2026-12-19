@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini TeamViewer PRO - Ultra Final</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+body{margin:0;font-family:sans-serif;background:#0f172a;color:white;padding:14px;text-align:center}
+h1{color:#22d3ee;font-size:22px}
+.card{background:#1e293b;padding:16px;border-radius:16px;margin:12px 0;text-align:left}
+input{width:100%;padding:13px;border-radius:10px;border:none;font-size:16px;text-align:center;margin-top:8px;box-sizing:border-box}
+button{width:100%;padding:14px;border:none;border-radius:12px;font-size:16px;font-weight:bold;margin-top:10px;cursor:pointer}
+.green{background:#22c55e}.blue{background:#3b82f6;color:white}.yellow{background:#facc15}.pink{background:#ec4899;color:white}.purple{background:#a855f7;color:white}.red{background:#ef4444;color:white}.orange{background:#f97316;color:white}
+video{width:100%;border-radius:12px;background:black;margin-top:10px}
+.code{font-size:18px;font-weight:bold;color:#facc15;word-break:break-all;text-align:center}
+.row{display:flex;justify-content:space-between;align-items:center;margin:12px 0}
+input[type=range]{width:60%}
+.switch{width:58px;height:30px;background:#334155;border-radius:30px;position:relative;flex-shrink:0}
+.switch:after{content:"";width:24px;height:24px;background:white;border-radius:50%;position:absolute;top:3px;left:3px;transition:.3s}
+.switch.active{background:#22c55e}.switch.active:after{left:31px}
+.colorBtn{width:44px;height:44px;border-radius:50%;border:3px solid white;display:inline-block;margin:4px;cursor:pointer}
+.bulb{font-size:65px;text-align:center}
+.flicker{animation:flick .15s infinite}
+@keyframes flick{0%{opacity:1}50%{opacity:.2}100%{opacity:1}}
+#screenOff{position:fixed;top:0;left:0;width:100%;height:100%;background:black;z-index:9999;display:none;justify-content:center;align-items:center;flex-direction:column}
+#msgBox{position:fixed;top:18px;left:50%;transform:translateX(-50%);background:#22c55e;color:white;padding:14px 16px;border-radius:12px;font-weight:bold;z-index:10000;display:none;width:86%;max-width:360px;box-shadow:0 4px 20px rgba(0,0,0,.5);text-align:center}
+#msgBox.offMsg{background:#ef4444}
+#myLock{position:fixed;top:0;left:0;width:100%;height:100%;background:#111827;z-index:9998;display:none;justify-content:center;align-items:center;flex-direction:column}
+</style>
+</head>
+<body id="mainBody">
+<div id="msgBox"></div>
+<div id="screenOff"><p style="font-size:40px">⚫</p><p>স্ক্রিন বন্ধ আছে (কালো পর্দা)</p><button class="green" style="width:220px" onclick="doScreenOn()">✅ স্ক্রিন চালু করো</button></div>
+<div id="myLock"><p style="font-size:50px">🔒</p><h2>অ্যাপ লক আছে</h2><p>তুমি নিজে UNLOCK চাপ দিলেই খুলবে</p><button class="green" style="width:220px" onclick="unlockMyApp()">🔓 UNLOCK করো</button></div>
+
+<h1>🖥️ Mini TeamViewer PRO</h1>
+<p>Ultra Final - Torch + Bright + Sound + Vibrate + Lock</p>
+
+<!-- 1. TORCH -->
+<div class="card">
+<h3 style="text-align:center">🔦 আসল পেছনের লাইট - টর্চ</h3>
+<p style="text-align:center">আমার টর্চ: <b id="torchStatus">বন্ধ আছে 🌑</b></p>
+<button class="orange" onclick="toggleMyTorch(true)">🔦 আমার টর্চ অন / অফ</button>
+<button class="yellow" onclick="sendTorch()">🔦 অন্য ফোনের টর্চ অন / অফ</button>
+<div class="row"><span>⚡ টর্চ কাঁপানো স্পিড: <b id="strobeVal">300ms</b></span><input type="range" min="100" max="1000" value="300" oninput="strobeSpeed=this.value;document.getElementById('strobeVal').innerText=this.value+'ms'"></div>
+<button class="yellow" onclick="toggleTorchStrobe(true)">⚡ টর্চ কাঁপানো চালু / বন্ধ</button>
+<button class="yellow" onclick="sendStrobe()">⚡ অন্য ফোনের টর্চ কাঁপাও</button>
+<p id="torchInfo" style="font-size:12px;color:#facc15;text-align:center"></p>
+</div>
+
+<!-- 2. BRIGHT + LIGHT -->
+<div class="card">
+<h3 style="text-align:center">💡 স্ক্রিনের আলো + লাইট</h3>
+<div class="bulb" id="bulbIcon">💡</div>
+<div class="row"><span>স্ক্রিনের আলো: <b id="screenBrightVal">100%</b></span><input type="range" min="10" max="100" value="100" oninput="changeScreenBright(this.value,true)"></div>
+<div class="row"><span>অ্যাপের আলো: <b id="lightBrightVal">90%</b></span><input type="range" min="0" max="100" value="90" oninput="changeLightBright(this.value,true)"></div>
+<div class="row"><span>⚡ আলো কাঁপানো</span><div class="switch" id="flickSwitch" onclick="toggleFlick(true)"></div></div>
+<button class="yellow" onclick="partyMode(true)">🎉 পার্টি মোড</button>
+</div>
+
+<!-- 3. SOUND + VIBRATE -->
+<div class="card">
+<h3 style="text-align:center">🔊 সাউন্ড + 📳 কাঁপানো</h3>
+<p style="text-align:center">অ্যাপের সাউন্ড: <b id="appSoundVal">70%</b></p>
+<input type="range" min="0" max="100" value="70" style="width:100%" oninput="changeAppSound(this.value,true)">
+<button class="blue" onclick="playBeep(true)">🔔 বিপ শব্দ বাজাও</button>
+<button class="blue" onclick="sendBeep()">🔔 অন্য ফোনে শব্দ বাজাও</button>
+<div class="row"><span>কাঁপানো স্পিড: <b id="vibVal">200ms</b></span><input type="range" min="50" max="1000" value="200" oninput="vibSpeed=this.value;document.getElementById('vibVal').innerText=this.value+'ms'"></div>
+<button class="yellow" onclick="startVibrate(true)">📳 ফোন কাঁপাও</button>
+<button class="yellow" onclick="sendVibrate()">📳 অন্য ফোন কাঁপাও</button>
+<button class="red" onclick="stopVibrate(true)">⏹️ কাঁপানো বন্ধ করো</button>
+<audio id="beepAudio" src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg"></audio>
+</div>
+
+<!-- 4. COLOR -->
+<div class="card">
+<h3>🎨 স্ক্রিনের কালার</h3>
+<div style="text-align:center">
+<div class="colorBtn" style="background:#0f172a" onclick="changeTheme('#0f172a','#1e293b',true)"></div>
+<div class="colorBtn" style="background:#ef4444" onclick="changeTheme('#7f1d1d','#991b1b',true)"></div>
+<div class="colorBtn" style="background:#22c55e" onclick="changeTheme('#14532d','#166534',true)"></div>
+<div class="colorBtn" style="background:#3b82f6" onclick="changeTheme('#1e3a8a','#1d4ed8',true)"></div>
+<div class="colorBtn" style="background:#a855f7" onclick="changeTheme('#581c87','#7e22ce',true)"></div>
+</div>
+<button class="pink" onclick="changeTheme('#0f172a','#1e293b',true)">🔄 আগের কালারে ফেরত যাও</button>
+</div>
+
+<!-- 5. LOCK + SCREEN + MESSAGE -->
+<div class="card">
+<h3>🔒 অ্যাপ লক + 📱 স্ক্রিন + 💬 মেসেজ</h3>
+<button class="red" onclick="lockMyApp(true)">🔒 আমার অ্যাপ লক করো</button>
+<button class="green" onclick="unlockMyApp()">🔓 আমার অ্যাপ খোলো</button>
+<p style="margin-top:15px">আমার স্ক্রিন: <b id="screenStatus">চালু আছে ✅</b></p>
+<button class="red" onclick="screenOffSim(true)">📱 স্ক্রিন কালো করো (পাওয়ার বাটন ছাড়া)</button>
+<button class="green" onclick="doScreenOn()">✅ স্ক্রিন চালু করো</button>
+<button class="blue" onclick="sendMsgOnly()">💬 অন্য ফোনে মেসেজ পাঠাও</button>
+<p id="connStatus2" style="color:#facc15;font-size:13px">ডাটা কানেক্ট হয়নি</p>
+</div>
+
+<!-- 6. CONNECT -->
+<div class="card">
+<h3>🔗 তোমার কন্ট্রোল ID</h3>
+<div class="code" id="myId">লোড হচ্ছে...</div>
+<button class="blue" onclick="copyLink()">📋 কন্ট্রোল লিংক কপি করো</button>
+<button class="green" onclick="startMyCamera()">📷 আমার ক্যামেরা চালু করো</button>
+<video id="localVideo" autoplay playsinline muted></video>
+</div>
+
+<div class="card">
+<h3>অন্য ফোন কন্ট্রোল করো</h3>
+<input id="remoteId" placeholder="অন্য ফোনের ID লেখো">
+<button class="purple" onclick="connectTo()">🔗 কানেক্ট করো</button>
+<video id="remoteVideo" autoplay playsinline></video>
+</div>
+
+<script>
+let dataConn=null, myStream=null, torchOn=false, torchTrack=null, strobeTimer=null, strobeSpeed=300, vibTimer=null, vibSpeed=200, screenIsOff=false;
+
+function changeScreenBright(v,send=false){document.getElementById('screenBrightVal').innerText=v+'%';document.getElementById('mainBody').style.filter=`brightness(${v}%)`; if(send&&dataConn) dataConn.send({type:'screenBright',value:v});}
+function changeLightBright(v,send=false){document.getElementById('lightBrightVal').innerText=v+'%';document.getElementById('bulbIcon').style.opacity=v/100; if(send&&dataConn) dataConn.send({type:'bright',value:v});}
+function toggleFlick(send=false){const sw=document.getElementById('flickSwitch');sw.classList.toggle('active');if(sw.classList.contains('active')) startFlick(); else stopFlick(); if(send&&dataConn) dataConn.send({type:'flick'});}
+function startFlick(){document.getElementById('bulbIcon').classList.add('flicker');}
+function stopFlick(){document.getElementById('bulbIcon').classList.remove('flicker');document.getElementById('flickSwitch').classList.remove('active');}
+function partyMode(send=false){startFlick();document.getElementById('flickSwitch').classList.add('active');setTimeout(stopFlick,5000); if(send&&dataConn) dataConn.send({type:'party'});}
+function changeTheme(bg,card,send=false){document.getElementById('mainBody').style.background=bg;document.querySelectorAll('.card').forEach(c=>c.style.background=card); if(send&&dataConn) dataConn.send({type:'color',bg:bg,card:card});}
+function changeAppSound(v,send=false){document.getElementById('appSoundVal').innerText=v+'%';let a=document.getElementById('beepAudio');if(a) a.volume=v/100; if(send&&dataConn) dataConn.send({type:'appSound',value:v});}
+function playBeep(send=false){let a=document.getElementById('beepAudio');if(a){a.currentTime=0;a.play();} if(send&&dataConn) dataConn.send({type:'beep'});}
+function sendBeep(){if(!dataConn){alert('আগে কানেক্ট করো');return;} dataConn.send({type:'beep'});}
+function startVibrate(send=false){
+  if(!navigator.vibrate){alert("এই ফোনে কাঁপানো চলে না");return;}
+  stopVibrate(false);
+  vibTimer=setInterval(()=>{navigator.vibrate(vibSpeed);}, vibSpeed+100);
+  showMsg('📳 ফোন কাঁপছে...',false);
+  if(send&&dataConn) dataConn.send({type:'vibrate'});
+}
+function sendVibrate(){if(!dataConn){alert('আগে কানেক্ট করো');return;} dataConn.send({type:'vibrate'}); showMsg('কাঁপানো কমান্ড পাঠানো হয়েছে 📳',false);}
+function stopVibrate(send=false){if(vibTimer) clearInterval(vibTimer); vibTimer=null; if(navigator.vibrate) navigator.vibrate(0); if(send&&dataConn) dataConn.send({type:'vibrateStop'});}
+function lockMyApp(send=false){document.getElementById('myLock').style.display='flex'; if(send&&dataConn) dataConn.send({type:'lock'});}
+function unlockMyApp(){document.getElementById('myLock').style.display='none'; showMsg('🔓 লক খুলে গেছে',false);}
+function screenOffSim(send=false){doScreenOff(); if(send&&dataConn) dataConn.send({type:'screenOff'});}
+function doScreenOff(){screenIsOff=true;document.getElementById('screenOff').style.display='flex';document.getElementById('screenStatus').innerText='বন্ধ আছে ⚫';showMsg('⚫ স্ক্রিন বন্ধ',true);}
+function doScreenOn(){screenIsOff=false;document.getElementById('screenOff').style.display='none';document.getElementById('screenStatus').innerText='চালু আছে ✅';showMsg('✅ স্ক্রিন চালু',false);}
+function showMsg(text,isOff){const box=document.getElementById('msgBox');box.innerText=text;box.className='';if(isOff) box.classList.add('offMsg');box.style.display='block';setTimeout(()=>{box.style.display='none';},3500);}
+function sendMsgOnly(){if(!dataConn){alert('আগে কানেক্ট করো');return;} const t=prompt('কী মেসেজ পাঠাবে?','হ্যালো!'); if(t){dataConn.send({type:'msg',text:t}); showMsg('মেসেজ পাঠানো হয়েছে',false);}}
+async function toggleMyTorch(send=false){
+  try{
+    if(!myStream){ await startMyCamera(); if(!myStream) return; }
+    torchTrack=myStream.getVideoTracks()[0];
+    let caps=torchTrack.getCapabilities();
+    if(!caps.torch){document.getElementById('torchInfo').innerText="এই ফোনে ব্রাউজার দিয়ে টর্চ চলে না";return;}
+    torchOn=!torchOn;
+    await torchTrack.applyConstraints({advanced:[{torch:torchOn}]});
+    document.getElementById('torchStatus').innerText=torchOn?"চালু আছে 🔦":"বন্ধ আছে 🌑";
+    if(send&&dataConn) dataConn.send({type:'torch'});
+  }catch(e){alert("টর্চ চালাতে Allow দিতে হবে");}
+}
+function sendTorch(){if(!dataConn){alert('আগে কানেক্ট করো');return;} dataConn.send({type:'torch'}); showMsg('টর্চ কমান্ড পাঠানো হয়েছে 🔦',false);}
+async function toggleTorchStrobe(send=false){
+  if(strobeTimer){clearInterval(strobeTimer);strobeTimer=null;if(torchOn) await toggleMyTorch(false);showMsg('স্ট্রোব বন্ধ',false);}
+  else{showMsg('স্ট্রোব চালু! টর্চ কাঁপছে ⚡',false);strobeTimer=setInterval(async()=>{await toggleMyTorch(false);},strobeSpeed);}
+  if(send&&dataConn) dataConn.send({type:'strobe'});
+}
+function sendStrobe(){if(!dataConn){alert('আগে কানেক্ট করো');return;} dataConn.send({type:'strobe'});}
+async function startMyCamera(){
+  try{myStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});document.getElementById('localVideo').srcObject=myStream;return myStream;}
+  catch(e){alert('ক্যামেরা চালু হয়নি। Allow চাপ দাও।');return null;}
+}
+const peer=new Peer();
+let myId='';
+peer.on('open',id=>{myId=id;document.getElementById('myId').innerText=id;
+  const hostId=new URLSearchParams(window.location.search).get('join');
+  if(hostId){setTimeout(()=>{if(confirm('এই ফোনটা কি '+hostId+' এর কন্ট্রোলে দিতে চাও? Allow দিলে ক্যামেরা + টর্চ কন্ট্রোল করা যাবে।')){startMyCamera().then(()=>{peer.call(hostId,myStream);});}},800);}
+});
+peer.on('call',call=>{if(confirm('কেউ তোমার ক্যামেরা দেখতে চাইছে। Allow দিবে?')){startMyCamera().then(()=>{call.answer(myStream);});}});
+peer.on('connection',c=>{
+  dataConn=c;document.getElementById('connStatus2').innerText='✅ ডাটা কানেক্ট';
+  c.on('data',data=>{
+    if(data.type==='screenOff') doScreenOff();
+    if(data.type==='screenOn') doScreenOn();
+    if(data.type==='msg') showMsg(data.text,false);
+    if(data.type==='bright') changeLightBright(data.value,false);
+    if(data.type==='screenBright') changeScreenBright(data.value,false);
+    if(data.type==='color') changeTheme(data.bg,data.card,false);
+    if(data.type==='flick') toggleFlick(false);
+    if(data.type==='party') partyMode(false);
+    if(data.type==='torch') toggleMyTorch(false);
+    if(data.type==='strobe') toggleTorchStrobe(false);
+    if(data.type==='lock') lockMyApp(false);
+    if(data.type==='appSound') changeAppSound(data.value,false);
+    if(data.type==='beep') playBeep(false);
+    if(data.type==='vibrate') startVibrate(false);
+    if(data.type==='vibrateStop') stopVibrate(false);
+  });
+});
+function copyLink(){const link=window.location.origin+window.location.pathname+'?join='+myId;navigator.clipboard.writeText(link);alert('লিংক কপি হয়ে গেছে!');}
+function connectTo(){
+  const remoteId=document.getElementById('remoteId').value;if(!remoteId){alert('ID লেখো');return;}
+  dataConn=peer.connect(remoteId);
+  dataConn.on('open',()=>{document.getElementById('connStatus2').innerText='✅ ডাটা কানেক্ট';alert('কানেক্ট হয়ে গেছে!');});
+  const call=peer.call(remoteId,new MediaStream());
+  call.on('stream',s=>{document.getElementById('remoteVideo').srcObject=s;});
+}
+</script>
+</body>
+</html>
